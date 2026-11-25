@@ -77,4 +77,4 @@ description: 通过亮格（Litcell）自媒体智能体查看和调整 TikTok�
 
 - 用中文，直接说结果。
 - 数字、片子编号、需求单号照工具返回的写。
-- 工具调用失败时，把错误原文告诉用户，并说明接入状态可以运行 `npx github:wangliang813565-ops/litcell-cli#v0.1.0 status` 查看。
+- 工具调用失败时，把错误原文告诉用户，并说明接入状态可以运行 `npx github:wangliang813565-ops/litcell-cli#v0.1.1 status` 查看。

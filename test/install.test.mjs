@@ -356,3 +356,44 @@ test('只接 Cursor 时 Skill 装到 ~/.claude/skills，不写 ~/.cursor/skills'
   assert.equal(exists(path.join(h.home, '.cursor', 'skills')), false)
   assert.equal(exists(path.join(h.home, '.codex', 'skills')), false)
 })
+
+test('智能体拒收申请（429、403、409、5xx、回包不合格）：退出码 1，不留令牌', async (t) => {
+  const cases = [
+    [429, { ok: false, error: 'connect_rate_limited', message: '这个来源地址今天发的接入申请已经到上限' }],
+    [403, { ok: false, error: 'forbidden' }],
+    [409, { ok: false, error: 'connect_name_pending' }],
+    [500, { ok: false, error: 'boom' }],
+    [503, undefined],
+    [200, { ok: true }],
+  ]
+  for (const [code, body] of cases) {
+    const { h, a } = await env(t, {}, { connectReply: { code, body } })
+    const r = await runCli(h, ['install', '--url', a.url, '--only', 'codex'])
+    assert.equal(r.code, 1, `HTTP ${code}：${r.out}`)
+    assert.equal(exists(h.codexCfg), false)
+    assert.equal(exists(h.state), false)
+  }
+})
+
+test('请求超时（不确定有没有送到）：退出码 1', async (t) => {
+  const http = await import('node:http')
+  const srv = http.createServer(() => { /* 不回 */ })
+  await new Promise((r) => srv.listen(0, '127.0.0.1', r))
+  t.after(() => { srv.closeAllConnections?.(); srv.close() })
+  const { h } = await env(t)
+  const r = await runCli(h, ['install', '--url', `http://127.0.0.1:${srv.address().port}`, '--only', 'codex'], { env: { LITCELL_HTTP_TIMEOUT_MS: '300' } })
+  assert.equal(r.code, 1, r.out); assert.match(r.out, /不确定申请有没有送到/)
+})
+
+test('status：等批申请已被拒、过期、查不到或连不上时退出码 1，仍在等才是 0', async (t) => {
+  const { h, a } = await env(t)
+  let r = await runCli(h, ['install', '--url', a.url, '--only', 'codex', '--wait', '0.2'])
+  assert.equal(r.code, 0, r.out)
+  r = await runCli(h, ['status']); assert.equal(r.code, 0, r.out)
+  a.opts.statusReply = { code: 200, body: { ok: true, status: 'denied' } }
+  r = await runCli(h, ['status']); assert.equal(r.code, 1, r.out)
+  a.opts.statusReply = { code: 404, body: { ok: false } }
+  r = await runCli(h, ['status']); assert.equal(r.code, 1, r.out)
+  await a.close()
+  r = await runCli(h, ['status']); assert.equal(r.code, 1, r.out)
+})

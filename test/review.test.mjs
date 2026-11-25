@@ -482,7 +482,7 @@ test('服务端的说明文字去控制字符、限长度', async (t) => {
 test('npx 命令前缀钉在版本 tag 上；SKILL、README、提示都用它，不再写 PATH 里没有的 litcell-cli 命令', async (t) => {
   const pkg = JSON.parse(rd(path.join(ROOT, 'package.json')))
   assert.equal(VERSION, pkg.version); assert.equal(NPX, `npx github:wangliang813565-ops/litcell-cli#v${pkg.version}`)
-  assert.equal(pkg.version, '0.1.0'); assert.equal(pkg.license, 'UNLICENSED')
+  assert.equal(pkg.version, '0.1.1'); assert.equal(pkg.license, 'UNLICENSED')
   assert.ok(rd(path.join(ROOT, 'README.md')).includes(`npx github:wangliang813565-ops/litcell-cli#v${pkg.version} status`))
   assert.ok(rd(path.join(ROOT, 'skill', 'litcell', 'SKILL.md')).includes(`${NPX} status`))
   for (const f of ['lib/install.mjs', 'lib/status.mjs', 'lib/uninstall.mjs', 'skill/litcell/SKILL.md']) {

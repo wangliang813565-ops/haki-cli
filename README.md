@@ -5,13 +5,13 @@
 ## 一条命令
 
 ```
-npx github:wangliang813565-ops/litcell-cli#v0.1.0 install
+npx github:wangliang813565-ops/litcell-cli#v0.1.1 install
 ```
 
 终端中运行时，命令会询问智能体地址，直接回车使用 `http://127.0.0.1:3000`。地址也可用 `--url` 指定：
 
 ```
-npx github:wangliang813565-ops/litcell-cli#v0.1.0 install --url https://<设备名>.<网络名>.ts.net
+npx github:wangliang813565-ops/litcell-cli#v0.1.1 install --url https://<设备名>.<网络名>.ts.net
 ```
 
 ## 命令装了什么
@@ -28,11 +28,11 @@ npx github:wangliang813565-ops/litcell-cli#v0.1.0 install --url https://<设备�
 - “给亮格提个需求：这周多做两条新能源车的知识科普”
 - “我上周提的需求做到哪了”
 
-命令固定在版本标签 `v0.1.0` 上，不跟随默认分支的最新提交。安装完成后，本机没有 `litcell-cli` 这个全局命令，查看状态和卸载同样用 npx 运行：
+命令固定在版本标签 `v0.1.1` 上，不跟随默认分支的最新提交。安装完成后，本机没有 `litcell-cli` 这个全局命令，查看状态和卸载同样用 npx 运行：
 
 ```
-npx github:wangliang813565-ops/litcell-cli#v0.1.0 status
-npx github:wangliang813565-ops/litcell-cli#v0.1.0 uninstall
+npx github:wangliang813565-ops/litcell-cli#v0.1.1 status
+npx github:wangliang813565-ops/litcell-cli#v0.1.1 uninstall
 ```
 
 ## 前提
@@ -54,10 +54,10 @@ npx github:wangliang813565-ops/litcell-cli#v0.1.0 uninstall
 ## 命令和参数
 
 ```
-npx github:wangliang813565-ops/litcell-cli#v0.1.0 install [--url <地址>] [--allow-host <主机>] [--only <工具,…>] [--dry-run] [--force] [--wait <秒>]
-npx github:wangliang813565-ops/litcell-cli#v0.1.0 status
-npx github:wangliang813565-ops/litcell-cli#v0.1.0 uninstall
-npx github:wangliang813565-ops/litcell-cli#v0.1.0 help
+npx github:wangliang813565-ops/litcell-cli#v0.1.1 install [--url <地址>] [--allow-host <主机>] [--only <工具,…>] [--dry-run] [--force] [--wait <秒>]
+npx github:wangliang813565-ops/litcell-cli#v0.1.1 status
+npx github:wangliang813565-ops/litcell-cli#v0.1.1 uninstall
+npx github:wangliang813565-ops/litcell-cli#v0.1.1 help
 ```
 
 | 参数 | 说明 |
@@ -70,6 +70,8 @@ npx github:wangliang813565-ops/litcell-cli#v0.1.0 help
 | `--wait <秒>` | 等待批准的时间，默认 90 秒 |
 
 等批超时时命令以退出码 0 结束。主人批准后，再运行一次同一条命令即可接着完成，不会重复发申请。
+
+退出码约定：0 表示做成，或申请已发出、还在等批准；1 表示没做成（申请被智能体拒收、连不上、超时不确定是否送到、被拒、过期、配置没写成、吊销没成功等）。AI 工具可以直接按退出码判断。
 
 写入配置前，原文件备份为 `<原文件>.bak-litcell-<时间>`（权限 600），每个文件保留最近 3 份；写入用同目录临时文件加改名，中途中断不会留下半截文件。写入令牌的配置文件会先收紧为 600，原权限记在 `~/.litcell/`，卸载时若仍是 600 则改回。同名的 `litcell` 配置若不是本智能体的，命令会跳过，不覆盖。
 
@@ -95,7 +97,7 @@ Onboarding tool for Litcell, a social-media agent that runs TikTok and Instagram
 ## One command
 
 ```
-npx github:wangliang813565-ops/litcell-cli#v0.1.0 install
+npx github:wangliang813565-ops/litcell-cli#v0.1.1 install
 ```
 
 In a terminal the command asks for the agent address (Enter accepts `http://127.0.0.1:3000`). Use `--url` to set it, for example `--url https://<device>.<tailnet>.ts.net`.
@@ -130,13 +132,13 @@ Not allowed: spending money, deleting, changing switches or budgets, deciding co
 ## Commands
 
 ```
-npx github:wangliang813565-ops/litcell-cli#v0.1.0 install [--url <address>] [--allow-host <host>] [--only <tools,...>] [--dry-run] [--force] [--wait <seconds>]
-npx github:wangliang813565-ops/litcell-cli#v0.1.0 status
-npx github:wangliang813565-ops/litcell-cli#v0.1.0 uninstall
-npx github:wangliang813565-ops/litcell-cli#v0.1.0 help
+npx github:wangliang813565-ops/litcell-cli#v0.1.1 install [--url <address>] [--allow-host <host>] [--only <tools,...>] [--dry-run] [--force] [--wait <seconds>]
+npx github:wangliang813565-ops/litcell-cli#v0.1.1 status
+npx github:wangliang813565-ops/litcell-cli#v0.1.1 uninstall
+npx github:wangliang813565-ops/litcell-cli#v0.1.1 help
 ```
 
-`--only` accepts `claude-code`, `codex`, `cursor`, `claude-desktop`. `--dry-run` probes only (no network, no files). `--force` reconnects: a pending request is withdrawn first; a finished connection is cleaned up only after the new request is approved and written (old tokens revoked, tools no longer selected lose their config); if the new request is denied or expires the old connection stays untouched. `--wait` sets the approval wait, 90 seconds by default. If approval does not arrive in time the command exits with code 0; run the same command again after approval to finish.
+`--only` accepts `claude-code`, `codex`, `cursor`, `claude-desktop`. `--dry-run` probes only (no network, no files). `--force` reconnects: a pending request is withdrawn first; a finished connection is cleaned up only after the new request is approved and written (old tokens revoked, tools no longer selected lose their config); if the new request is denied or expires the old connection stays untouched. `--wait` sets the approval wait, 90 seconds by default. If approval does not arrive in time the command exits with code 0; run the same command again after approval to finish. Exit codes: 0 means done, or the request was sent and is still awaiting approval; 1 means it did not work (request rejected by the agent, unreachable, timed out with delivery uncertain, denied, expired, config not written, revocation failed). AI tools can rely on the exit code.
 
 Config files are backed up as `<file>.bak-litcell-<time>` (mode 600, last 3 kept) and written through a temporary file plus rename. A config file that receives a token is tightened to 600 first and restored on uninstall if it is still 600. A pre-existing `litcell` entry that does not point at this agent is left untouched.
 

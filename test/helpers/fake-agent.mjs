@@ -9,7 +9,7 @@ function code(nonce, hashes) {
 }
 
 export async function startAgent(opts = {}) {
-  const o = { approveOnCreate: false, approveOnStatusN: 0, badCode: false, disconnect: 'ok', mcpFailFirst: 0, decideOnCreate: null, statusReply: null, mutateConnect: null, ...opts }
+  const o = { approveOnCreate: false, approveOnStatusN: 0, badCode: false, disconnect: 'ok', mcpFailFirst: 0, decideOnCreate: null, statusReply: null, mutateConnect: null, connectReply: null, ...opts }
   const a = { requests: [], connects: new Map(), active: new Set(), withdraws: [], disconnects: 0, mcpFails: o.mcpFailFirst, opts: o }
   const approve = (c) => { c.status = 'approved'; for (const h of c.hashes) a.active.add(h) }
   const server = http.createServer((req, res) => {
@@ -22,6 +22,7 @@ export async function startAgent(opts = {}) {
       try { j = body ? JSON.parse(body) : null } catch { /* 忽略 */ }
       const u = req.url
       if (req.method === 'POST' && u === '/api/ai/connect') {
+        if (o.connectReply) return send(o.connectReply.code, o.connectReply.body)
         if (req.headers.authorization) return send(403, { ok: false, error: 'connect_token_not_allowed' })
         const names = j.tools.map((t) => `${String(j.device).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}-${t.tool}`.slice(0, 32))
         for (const c of a.connects.values()) if (c.status === 'pending' && c.names.some((n) => names.includes(n))) return send(409, { ok: false, error: 'connect_name_pending', message: '同名的接入申请还在等批' })

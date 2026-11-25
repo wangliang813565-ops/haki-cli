@@ -1,6 +1,6 @@
 {
   "name": "litcell-cli",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "亮格（Litcell）接入工具：把 Claude Code、Codex、Cursor、Claude 桌面版接到自媒体智能体，并安装亮格 Skill。",
   "type": "module",
   "license": "UNLICENSED",
