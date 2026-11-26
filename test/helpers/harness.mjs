@@ -3,8 +3,11 @@ import os from 'node:os'
 import path from 'node:path'
 import { spawn, spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+import './net-guard.mjs'
+export { allowOrigin } from './net-guard.mjs'
 
+export const GUARD = fileURLToPath(new URL('./net-guard.mjs', import.meta.url))
 export const CLI = fileURLToPath(new URL('../../bin/haki-cli.mjs', import.meta.url))
 export const ROOT = fileURLToPath(new URL('../..', import.meta.url))
 export const DARWIN = process.platform === 'darwin'
@@ -15,16 +18,18 @@ const a = process.argv.slice(2)
 fs.appendFileSync(process.env.FAKE_CLAUDE_LOG, JSON.stringify(a) + '\\n')
 const sf = process.env.FAKE_CLAUDE_STORE
 const st = fs.existsSync(sf) ? JSON.parse(fs.readFileSync(sf, 'utf8')) : {}
+const mirror = () => { if (process.env.FAKE_CLAUDE_MIRROR) { const f = process.env.HOME + '/.claude.json'; let j = {}; try { j = JSON.parse(fs.readFileSync(f, 'utf8')) } catch {} j.mcpServers = Object.fromEntries(Object.entries(st).map(([k, v]) => [k, { type: 'http', url: v.url }])); fs.writeFileSync(f, JSON.stringify(j)) } }
 if (a[0] === 'mcp' && a[1] === 'get') {
+  if (process.env.FAKE_CLAUDE_HANG) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 5000)
   if (st[a[2]]) { console.log(a[2] + ':\\n  Scope: User config\\n  Type: http\\n  URL: ' + st[a[2]].url); process.exit(0) }
   console.error('No MCP server found with name: ' + a[2]); process.exit(1)
 }
 if (a[0] === 'mcp' && a[1] === 'add') {
   if (process.env.FAKE_CLAUDE_FAIL_ADD) { console.error('add failed: ' + a.join(' ')); process.exit(1) }
   const i = a.indexOf('--scope'); st[a[i + 2]] = { url: a[i + 3], args: a }
-  fs.writeFileSync(sf, JSON.stringify(st)); process.exit(0)
+  fs.writeFileSync(sf, JSON.stringify(st)); mirror(); process.exit(0)
 }
-if (a[0] === 'mcp' && a[1] === 'remove') { delete st[a[2]]; fs.writeFileSync(sf, JSON.stringify(st)); process.exit(0) }
+if (a[0] === 'mcp' && a[1] === 'remove') { delete st[a[2]]; fs.writeFileSync(sf, JSON.stringify(st)); mirror(); process.exit(0) }
 process.exit(0)
 `
 
@@ -56,7 +61,7 @@ export function setupHome(o = {}) {
 }
 
 export function runCli(h, args, o = {}) {
-  const env = { HOME: h.home, PATH: `${h.bin}:/usr/bin:/bin`, FAKE_CLAUDE_LOG: h.log, FAKE_CLAUDE_STORE: h.store, HAKI_POLL_INTERVAL_MS: '40', HAKI_VERIFY_RETRY_MS: '30', ...o.env }
+  const env = { HOME: h.home, PATH: `${h.bin}:/usr/bin:/bin`, FAKE_CLAUDE_LOG: h.log, FAKE_CLAUDE_STORE: h.store, HAKI_POLL_INTERVAL_MS: '40', HAKI_VERIFY_RETRY_MS: '30', HAKI_TEST: '1', HAKI_TEST_ALLOWED_ORIGINS: process.env.HAKI_TEST_ALLOWED_ORIGINS || '', NODE_OPTIONS: `--import ${pathToFileURL(GUARD).href}`, ...o.env }
   const child = spawn(process.execPath, [o.cli || CLI, ...args], { env, stdio: ['pipe', 'pipe', 'pipe'] })
   let out = ''
   const waiters = []

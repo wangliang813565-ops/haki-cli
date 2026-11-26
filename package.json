@@ -3,7 +3,7 @@
   "version": "0.2.0",
   "description": "HAKI. 接入工具：把 Claude Code、Codex、Cursor、Claude 桌面版接到 HAKI. 自媒体智能体，并安装 HAKI. Skill。",
   "type": "module",
-  "license": "UNLICENSED",
+  "license": "SEE LICENSE IN LICENSE",
   "author": "MUSE",
   "bin": {
     "haki-cli": "bin/haki-cli.mjs"
@@ -13,7 +13,8 @@
     "lib",
     "skill",
     "assets",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "engines": {
     "node": ">=18"

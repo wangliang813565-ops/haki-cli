@@ -184,7 +184,7 @@ test('中途失败：第 4 步某个工具写不进去，回滚后和迁移前�
   assert.equal(r2.code, 0, r2.out); assert.equal(exists(h.legacyDir), false)
 })
 
-for (const step of ['copy', 'swap', 'skills', 'state']) {
+for (const step of ['log', 'copy', 'write', 'swap', 'skills', 'state', 'clean']) {
   test(`被杀掉（${step} 之后）：重跑 install 接着做完`, async (t) => {
     const { h, a, tok } = await legacyEnv(t)
     const k = await runCli(h, ['install', '--url', a.url], { env: { HAKI_MIGRATE_KILL_AT: step } })
@@ -411,7 +411,7 @@ test('npm 包：pack 出 tarball，装到临时目录，用装出来的 bin 迁�
   const info = JSON.parse(pk.stdout)[0]
   const files = info.files.map((f) => f.path)
   assert.equal(files.some((f) => f.startsWith('test/') || f.startsWith('.git')), false)
-  for (const need of ['bin/haki-cli.mjs', 'lib/migrate.mjs', 'lib/names.mjs', 'skill/haki/SKILL.md', 'assets/connect.mjs', 'README.md', 'package.json']) assert.ok(files.includes(need), need)
+  for (const need of ['LICENSE', 'bin/haki-cli.mjs', 'lib/migrate.mjs', 'lib/names.mjs', 'skill/haki/SKILL.md', 'assets/connect.mjs', 'README.md', 'package.json']) assert.ok(files.includes(need), need)
   const inst = path.join(work, 'inst'); fs.mkdirSync(inst)
   const ins = spawnSync(npm, ['install', '--prefix', inst, path.join(work, info.filename), '--offline', '--no-audit', '--no-fund', '--ignore-scripts'], { env, encoding: 'utf8' })
   assert.equal(ins.status, 0, ins.stderr)

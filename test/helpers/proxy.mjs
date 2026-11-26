@@ -1,5 +1,6 @@
 // 放在假智能体前面的代理：按方法和路径延迟，或者直接回固定内容（比如 302）。
 import http from 'node:http'
+import { allowOrigin } from './net-guard.mjs'
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
@@ -18,5 +19,6 @@ export async function startProxy(target, rule) {
     })
   })
   await new Promise((r) => s.listen(0, '127.0.0.1', r))
+  allowOrigin(`http://127.0.0.1:${s.address().port}`)
   return { url: `http://127.0.0.1:${s.address().port}`, close: () => { s.closeAllConnections?.(); s.close() } }
 }

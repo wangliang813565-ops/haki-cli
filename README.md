@@ -43,11 +43,11 @@ npx haki-cli@0.2.0 uninstall
 
 ## 从旧版迁移
 
-本工具原名 litcell-cli。此前用 v0.1.x 接入过的电脑，运行本页的安装命令即完成改名：接入配置中的服务名由 `litcell` 改为 `haki`，Skill 和本地目录（`~/.litcell/` 改为 `~/.haki/`）相应更名，已批准的令牌继续使用，不产生新的接入申请。迁移完成后需重启已接入的工具。只想迁移时运行 `migrate`；不再使用时，运行 `uninstall` 可同时清理新旧两种名字下由本工具写入的内容，`uninstall --legacy-only` 只清旧名。
+本工具原名 litcell-cli。此前用 v0.1.x 接入过的电脑，运行本页的安装命令即完成改名：接入配置中的服务名由 `litcell` 改为 `haki`，Skill 和本地目录（`~/.litcell/` 改为 `~/.haki/`）相应更名，已批准的令牌继续使用，不产生新的接入申请。迁移完成后需重启已接入的工具。以下情况例外，对应的工具不会自动迁移，命令会逐项提示：旧记录里有没做完的重新接入（`--force`）时，等批的那张申请先撤回、恢复原来的接入再迁移，已批准的则需先用旧版命令做完；某个工具的令牌已失效、旧配置已不在或不是本工具写的、本机找不到 `claude` 命令时，该工具需运行 `install --force` 重新接入。只想迁移时运行 `migrate`；不再使用时，运行 `uninstall` 可同时清理新旧两种名字下由本工具写入的内容，`uninstall --legacy-only` 只清旧名。
 
 ## 前提
 
-- Node 18 以上；用 GitHub 备用方式运行需要本机装有 git。
+- Node 18 以上；只有用 GitHub 备用方式运行时，本机才需要装有 git。
 - 本机能访问智能体：智能体在同一台电脑上，或本机与智能体在同一个 Tailscale 网络内（地址格式 `https://<设备名>.<网络名>.ts.net`）。
 - 这台电脑的 Tailscale 登录名要在主人的允许名单里，否则智能体对查询返回 401，命令会如实打出原因并结束。
 - 各 AI 工具的最低版本：Claude Code、Codex、Cursor、Claude 桌面版均为较新版本（需要支持 HTTP 方式的 MCP 配置，或桌面版的本地命令方式）；具体最低版本号未逐一核实。
@@ -96,7 +96,7 @@ npx haki-cli@0.2.0 help
 
 ## 平台说明
 
-macOS 已实测。Windows 的路径与权限分支（`%APPDATA%`、`icacls`、`claude.cmd` 调用）已按文档编写，尚未在 Windows 上实测。Linux 可接入 Claude Code、Codex、Cursor，无 Claude 桌面版。
+macOS（测试环境）。Windows 的路径与权限分支（`%APPDATA%`、`icacls`、`claude.cmd` 调用）已按文档编写，尚未在 Windows 上实测。Linux 可接入 Claude Code、Codex、Cursor，无 Claude 桌面版。
 
 © 2026 MUSE（aimuse.ae）保留所有权利
 
@@ -136,11 +136,11 @@ Restart the connected tools or open a new session. Then say, for example:
 
 ## Migrating from the old name
 
-This tool was formerly named litcell-cli. A computer connected with v0.1.x finishes the rename by running the install command above: the server name changes from `litcell` to `haki`, the Skill and local directory (`~/.litcell/` to `~/.haki/`) are renamed, approved tokens keep working and no new access request is made. Restart the connected tools afterwards. `migrate` does only the migration; `uninstall` cleans both names, and `uninstall --legacy-only` cleans only the old one.
+This tool was formerly named litcell-cli. A computer connected with v0.1.x finishes the rename by running the install command above: the server name changes from `litcell` to `haki`, the Skill and local directory (`~/.litcell/` to `~/.haki/`) are renamed, approved tokens keep working and no new access request is made. Restart the connected tools afterwards. Exceptions, reported one by one: if the old record has an unfinished re-connect (`--force`), a pending request is withdrawn first and the previous connection restored before migrating, while an approved one must be finished with the old version's command first; a tool whose token was revoked, whose old config is gone or not written by this tool, or when no `claude` command is found, must be reconnected with `install --force`. `migrate` does only the migration; `uninstall` cleans both names, and `uninstall --legacy-only` cleans only the old one.
 
 ## Requirements
 
-- Node 18 or later, and git on this machine (the GitHub fallback needs it).
+- Node 18 or later. Git is needed only if you use the GitHub fallback.
 - The agent must be reachable: same computer, or the same Tailscale network (`https://<device>.<tailnet>.ts.net`).
 - This computer's Tailscale login must be on the owner's allow list; otherwise the agent answers 401 and the command says so.
 - Recent versions of the AI tools (Claude Code, Codex, Cursor, Claude Desktop); exact minimum versions have not been verified.
@@ -169,6 +169,6 @@ Config files are backed up as `<file>.bak-haki-<time>` (mode 600, last 3 kept) a
 
 ## Platform notes
 
-Tested on macOS. The Windows branches (`%APPDATA%`, `icacls`, `claude.cmd` invocation) are written from documentation and have not been run on Windows.
+Tested in a macOS test environment. The Windows branches (`%APPDATA%`, `icacls`, `claude.cmd` invocation) are written from documentation and have not been run on Windows.
 
 © 2026 MUSE (aimuse.ae). All rights reserved.

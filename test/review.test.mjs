@@ -7,7 +7,7 @@ import http from 'node:http'
 import { spawn } from 'node:child_process'
 import { startAgent } from './helpers/fake-agent.mjs'
 import { startProxy } from './helpers/proxy.mjs'
-import { setupHome, runCli, rd, exists, mode, DARWIN, ROOT } from './helpers/harness.mjs'
+import { allowOrigin, setupHome, runCli, rd, exists, mode, DARWIN, ROOT } from './helpers/harness.mjs'
 import { makeCtx } from '../lib/env.mjs'
 import { WRITERS, scanCodex } from '../lib/writers.mjs'
 import { acquireLock } from '../lib/state.mjs'
@@ -253,6 +253,7 @@ test('r8b 申请 POST 途中 Ctrl-C：提示不确定有没有送到', async (t)
 
 test('连不上（端口没人听）仍然说没有发出任何申请', async (t) => {
   const { h } = await env(t)
+  allowOrigin('http://127.0.0.1:65530')
   const r = await runCli(h, ['install', '--url', 'http://127.0.0.1:65530', '--only', 'codex'])
   assert.match(r.out, /没有发出任何申请/)
 })
@@ -399,6 +400,7 @@ test('fetch 不跟随重定向：智能体回 302 直接报错（CLI 和 connect
   const s = http.createServer((req, res) => { res.writeHead(302, { location: 'http://127.0.0.1:1/x' }); res.end() })
   await new Promise((r) => s.listen(0, '127.0.0.1', r)); t.after(() => { s.closeAllConnections(); s.close() })
   const url = `http://127.0.0.1:${s.address().port}`
+  allowOrigin(url)
   const r = await runCli(h, ['install', '--url', url, '--only', 'codex'])
   assert.equal(r.code, 1); assert.match(r.out, /重定向/)
   const dir = fs.mkdtempSync(path.join(h.root, 'cm-')); fs.writeFileSync(path.join(dir, 't'), 'mat_x')
@@ -483,7 +485,7 @@ test('npx 命令前缀钉在版本号上（npm 主、GitHub 备用）；SKILL、
   const pkg = JSON.parse(rd(path.join(ROOT, 'package.json')))
   assert.equal(VERSION, pkg.version); assert.equal(NPX, `npx haki-cli@${pkg.version}`)
   assert.equal(NPX_GIT, `npx --allow-git=root github:wangliang813565-ops/haki-cli#v${pkg.version}`)
-  assert.equal(pkg.version, '0.2.0'); assert.equal(pkg.license, 'UNLICENSED'); assert.equal(pkg.name, 'haki-cli'); assert.equal(pkg.author, 'MUSE')
+  assert.equal(pkg.version, '0.2.0'); assert.equal(pkg.license, 'SEE LICENSE IN LICENSE'); assert.ok(pkg.files.includes('LICENSE')); assert.equal(pkg.name, 'haki-cli'); assert.equal(pkg.author, 'MUSE')
   assert.ok(rd(path.join(ROOT, 'README.md')).includes(`npx haki-cli@${pkg.version} status`))
   assert.ok(rd(path.join(ROOT, 'README.md')).includes(NPX_GIT + ' install'))
   assert.ok(rd(path.join(ROOT, 'skill', 'haki', 'SKILL.md')).includes('{{NPX}} status'))

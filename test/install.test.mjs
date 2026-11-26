@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
 import { startAgent } from './helpers/fake-agent.mjs'
-import { setupHome, runCli, rd, exists, mode, DARWIN } from './helpers/harness.mjs'
+import { allowOrigin, setupHome, runCli, rd, exists, mode, DARWIN } from './helpers/harness.mjs'
 
 const TSNET = '.ts' + '.net' // 拆开写，避免泄漏自查误报
 
@@ -209,6 +209,7 @@ test('状态里的地址和这次的 --url 不同：拒绝', async (t) => {
 
 test('连不上智能体：说明原因、退出码 1、不留令牌', async (t) => {
   const { h } = await env(t)
+  allowOrigin('http://127.0.0.1:65530') // 端口没人听：放行，测的是“连不上”
   const r = await runCli(h, ['install', '--url', 'http://127.0.0.1:65530', '--only', 'codex'])
   assert.equal(r.code, 1); assert.match(r.out, /连不上智能体/)
   assert.equal(exists(path.join(h.home, '.haki')), false)

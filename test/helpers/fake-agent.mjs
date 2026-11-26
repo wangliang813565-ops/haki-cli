@@ -1,6 +1,7 @@
 // 假智能体：实现 connect、状态、withdraw 和 /mcp。批准用事件触发（新申请到达时批，或第 N 次查状态时批），不用定时器。
 import http from 'node:http'
 import { createHash, randomBytes } from 'node:crypto'
+import { allowOrigin } from './net-guard.mjs'
 
 const sha = (s) => createHash('sha256').update(s, 'utf8').digest('hex')
 function code(nonce, hashes) {
@@ -74,6 +75,7 @@ export async function startAgent(opts = {}) {
   })
   await new Promise((r) => server.listen(0, '127.0.0.1', r))
   a.url = `http://127.0.0.1:${server.address().port}`
+  allowOrigin(a.url)
   a.close = () => new Promise((r) => { server.closeAllConnections?.(); server.close(r) })
   a.allowToken = (tok) => a.active.add(sha(tok))
   a.approveAll = () => { for (const c of a.connects.values()) if (c.status === 'pending') approve(c) }
