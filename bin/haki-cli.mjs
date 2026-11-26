@@ -1,16 +1,20 @@
 #!/usr/bin/env node
 import readline from 'node:readline'
 import { makeCtx } from '../lib/env.mjs'
-import { VERSION, NPX } from '../lib/version.mjs'
+import { VERSION, NPX, NPX_GIT } from '../lib/version.mjs'
+import { LEGACY } from '../lib/names.mjs'
 
-const HELP = `亮格接入工具 litcell-cli ${VERSION}
-把 Claude Code、Codex、Cursor、Claude 桌面版接到自媒体智能体，并安装亮格 Skill。
+const HELP = `HAKI. 接入工具 haki-cli ${VERSION}
+把 Claude Code、Codex、Cursor、Claude 桌面版接到 HAKI. 自媒体智能体，并安装 HAKI. Skill。
 
 用法（用 npx 运行，命令前缀是 ${NPX}）：
   ${NPX} install [选项]   接入：装接入配置、装 Skill、发接入申请（主人批准后生效）
   ${NPX} status           查看接入状态
-  ${NPX} uninstall        吊销令牌、删除配置和 Skill
+  ${NPX} migrate          只做迁移：把旧名（${LEGACY.cli}，v0.1.x）的接入改成新名，沿用令牌，不发新申请
+  ${NPX} uninstall        吊销令牌、删除配置和 Skill（新旧两种名字下本工具写的都清）
   ${NPX} help             显示本说明
+
+备用（从 GitHub 取同一版本）：${NPX_GIT} <命令>
 
 install 选项：
   --url <地址>       智能体地址。http:// 只接受本机回环地址；https:// 只接受 *.ts.net 主机
@@ -20,15 +24,19 @@ install 选项：
   --dry-run          只探测并显示将做什么，不发申请、不写文件、不联网
   --force            重新接入（等批的申请先撤回；旧接入等新的批准、写好后才清理）
   --wait <秒>        等主人批准的时间，默认 90 秒
+
+uninstall 选项：
+  --legacy-only      只清旧名（${LEGACY.key}）留下的内容，新名的接入不动
 `
 
 function parse(argv) {
-  const o = { cmd: argv[0], url: null, only: null, allowHost: null, dryRun: false, force: false, wait: 90, bad: null }
+  const o = { cmd: argv[0], url: null, only: null, allowHost: null, dryRun: false, force: false, legacyOnly: false, wait: 90, bad: null }
   for (let i = 1; i < argv.length; i++) {
     const a = argv[i]
     const val = () => (i + 1 < argv.length ? argv[++i] : (o.bad = `${a} 需要一个值`, ''))
     if (a === '--dry-run') o.dryRun = true
     else if (a === '--force') o.force = true
+    else if (a === '--legacy-only') o.legacyOnly = true
     else if (a === '--url') o.url = val()
     else if (a.startsWith('--url=')) o.url = a.slice(6)
     else if (a === '--allow-host') o.allowHost = val()
@@ -55,6 +63,7 @@ async function main() {
   const ask = (q) => new Promise((res) => { const rl = readline.createInterface({ input: process.stdin, output: process.stdout }); rl.question(q, (a) => { rl.close(); res(a) }) })
   const opts = { ...o, isTTY, ask }
   if (o.cmd === 'install') return (await import('../lib/install.mjs')).install(ctx, opts)
+  if (o.cmd === 'migrate') { const m = await (await import('../lib/migrate.mjs')).maybeMigrate(ctx, opts, 'migrate'); return m.stop ? m.code : 0 }
   if (o.cmd === 'status') return (await import('../lib/status.mjs')).status(ctx, opts)
   if (o.cmd === 'uninstall') return (await import('../lib/uninstall.mjs')).uninstall(ctx, opts)
   ctx.out(`不认识的命令：${o.cmd}\n`); ctx.out(HELP); return 1

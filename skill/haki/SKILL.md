@@ -1,12 +1,12 @@
 ---
-name: litcell
-description: 通过亮格（Litcell）自媒体智能体查看和调整 TikTok、Instagram 账号的运营。用户问到亮格、自媒体智能体、账号运营状态、今天出了几条片、待处理的事、作战页、作品播放数据、爆款拆解、需求单进度，或者要提需求、改内容方向、多发某个账号时使用。
+name: haki
+description: 通过 HAKI. 自媒体智能体查看和调整 TikTok、Instagram 账号的运营。用户提到 HAKI.、HAKI、haki、自媒体智能体、账号运营状态、今天出了几条片、待处理的事、作战页、作品播放数据、爆款拆解、需求单进度，或者要提需求、改内容方向、多发某个账号时使用。
 ---
 
-# 亮格（Litcell）
+# HAKI.
 
-亮格是替企业经营 TikTok、Instagram 账号的自媒体智能体。本机已通过 MCP 接入，工具由服务 `litcell` 提供。
-在 Claude Code 里工具显示为 `mcp__litcell__media_status` 这类名字；在 Codex、Cursor 里是 `litcell` 服务下的 `media_status` 等。下文只写工具本名。
+HAKI. 是替企业经营 TikTok、Instagram 账号的自媒体智能体。本机已通过 MCP 接入，工具由服务 `haki` 提供。
+在 Claude Code 里工具显示为 `mcp__haki__media_status` 这类名字；在 Codex、Cursor 里是 `haki` 服务下的 `media_status` 等。下文只写工具本名。
 
 账号 id（`themeId` 参数）以工具参数说明里列出的枚举为准，不要自己编。只读工具不填 `themeId` 表示看全部账号；`media_publication_revoke` 的 `themeId` 必填。
 
@@ -77,4 +77,4 @@ description: 通过亮格（Litcell）自媒体智能体查看和调整 TikTok�
 
 - 用中文，直接说结果。
 - 数字、片子编号、需求单号照工具返回的写。
-- 工具调用失败时，把错误原文告诉用户，并说明接入状态可以运行 `npx github:wangliang813565-ops/litcell-cli#v0.1.1 status` 查看。
+- 工具调用失败时，把错误原文告诉用户，并说明接入状态可以运行 `{{NPX}} status` 查看。

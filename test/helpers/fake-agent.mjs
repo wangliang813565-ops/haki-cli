@@ -75,6 +75,7 @@ export async function startAgent(opts = {}) {
   await new Promise((r) => server.listen(0, '127.0.0.1', r))
   a.url = `http://127.0.0.1:${server.address().port}`
   a.close = () => new Promise((r) => { server.closeAllConnections?.(); server.close(r) })
+  a.allowToken = (tok) => a.active.add(sha(tok))
   a.approveAll = () => { for (const c of a.connects.values()) if (c.status === 'pending') approve(c) }
   a.connectPosts = () => a.requests.filter((r) => r.method === 'POST' && r.url === '/api/ai/connect')
   return a

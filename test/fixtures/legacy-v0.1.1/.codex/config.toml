@@ -1,0 +1,10 @@
+model = "gpt-x"
+
+[profiles.demo]
+model = "gpt-y"
+
+# >>> litcell-cli begin
+[mcp_servers.litcell]
+url = "@@URL@@/mcp"
+http_headers = { Authorization = "Bearer @@TOKEN_codex@@" }
+# <<< litcell-cli end

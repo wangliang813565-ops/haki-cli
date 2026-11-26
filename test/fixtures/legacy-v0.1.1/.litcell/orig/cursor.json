@@ -1,0 +1,6 @@
+{
+ "kind": "content",
+ "text": "{\n  \"mcpServers\": {\n    \"other\": {\n      \"url\": \"https://other.example/mcp\"\n    }\n  }\n}\n",
+ "mode": 420,
+ "afterHash": "@@AFTER@@"
+}

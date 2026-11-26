@@ -1,0 +1,6 @@
+{
+ "kind": "content",
+ "text": "model = \"gpt-x\"\n\n[profiles.demo]\nmodel = \"gpt-y\"\n",
+ "mode": 420,
+ "afterHash": "@@AFTER@@"
+}

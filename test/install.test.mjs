@@ -7,7 +7,7 @@ import { setupHome, runCli, rd, exists, mode, DARWIN } from './helpers/harness.m
 
 const TSNET = '.ts' + '.net' // 拆开写，避免泄漏自查误报
 
-const tokenOf = (h, tool) => rd(path.join(h.home, '.litcell', 'tokens', tool + '.token')).trim()
+const tokenOf = (h, tool) => rd(path.join(h.home, '.haki', 'tokens', tool + '.token')).trim()
 async function env(t, o = {}, ao = {}) {
   const h = setupHome(o), a = await startAgent(ao)
   t.after(async () => { await a.close(); h.cleanup() })
@@ -20,7 +20,7 @@ test('探测并按 --only 过滤', async (t) => {
   const r = await runCli(h, ['install', '--url', a.url, '--only', 'codex'])
   assert.equal(r.code, 0, r.out)
   assert.deepEqual(toolsOf(a), [['codex']])
-  assert.match(rd(h.codexCfg), /\[mcp_servers\.litcell\]/)
+  assert.match(rd(h.codexCfg), /\[mcp_servers\.haki\]/)
   assert.equal(exists(h.cursorCfg), false)
   assert.equal(h.claudeCalls().length, 0)
 })
@@ -49,7 +49,7 @@ test('--dry-run 不发申请、不写文件、不联网', async (t) => {
   const r = await runCli(h, ['install', '--dry-run', '--url', a.url])
   assert.equal(r.code, 0, r.out)
   assert.equal(a.requests.length, 0)
-  assert.equal(exists(path.join(h.home, '.litcell')), false)
+  assert.equal(exists(path.join(h.home, '.haki')), false)
   assert.equal(exists(h.codexCfg) || exists(h.cursorCfg), false)
   assert.equal(h.claudeCalls().length, 0)
   assert.match(r.out, /dry-run/)
@@ -87,18 +87,18 @@ test('令牌：文件 600、目录 700、只进 claude mcp add 的参数、不�
   assert.equal(r.code, 0, r.out)
   const tools = ['claude-code', 'codex', 'cursor'].concat(DARWIN ? ['claude-desktop'] : [])
   for (const tool of tools) {
-    const f = path.join(h.home, '.litcell', 'tokens', tool + '.token')
+    const f = path.join(h.home, '.haki', 'tokens', tool + '.token')
     assert.equal(mode(f), 0o600)
     assert.match(tokenOf(h, tool), /^mat_[A-Za-z0-9_-]{40,64}$/)
   }
-  assert.equal(mode(path.join(h.home, '.litcell', 'tokens')), 0o700)
+  assert.equal(mode(path.join(h.home, '.haki', 'tokens')), 0o700)
   assert.equal(mode(h.state), 0o600)
   const tok = tokenOf(h, 'claude-code')
   const calls = h.claudeCalls()
   assert.deepEqual(calls.filter((c) => c.join(' ').includes(tok)).map((c) => c.slice(0, 2)), [['mcp', 'add']])
   for (const tool of tools) { assert.equal(r.out.includes(tokenOf(h, tool)), false); assert.equal(rd(h.state).includes(tokenOf(h, tool)), false) }
   const add = calls.find((c) => c[1] === 'add')
-  assert.deepEqual(add.slice(0, 8), ['mcp', 'add', '--transport', 'http', '--scope', 'user', 'litcell', a.url + '/mcp'])
+  assert.deepEqual(add.slice(0, 8), ['mcp', 'add', '--transport', 'http', '--scope', 'user', 'haki', a.url + '/mcp'])
   assert.equal(add[8], '--header'); assert.equal(add[9], 'Authorization: Bearer ' + tok)
   for (const r2 of a.connectPosts()) assert.equal(r2.auth, null)
 })
@@ -107,8 +107,8 @@ test('服务端存的是令牌的哈希：本地令牌能通过 /mcp', async (t)
   const { h, a } = await env(t, {}, { approveOnCreate: true })
   await runCli(h, ['install', '--url', a.url, '--only', 'cursor'])
   const cfg = JSON.parse(rd(h.cursorCfg))
-  assert.equal(cfg.mcpServers.litcell.url, a.url + '/mcp')
-  assert.equal(cfg.mcpServers.litcell.headers.Authorization, 'Bearer ' + tokenOf(h, 'cursor'))
+  assert.equal(cfg.mcpServers.haki.url, a.url + '/mcp')
+  assert.equal(cfg.mcpServers.haki.headers.Authorization, 'Bearer ' + tokenOf(h, 'cursor'))
   const mcpCalls = a.requests.filter((x) => x.url === '/mcp')
   assert.ok(mcpCalls.length >= 2); assert.ok(mcpCalls.every((x) => x.auth === 'Bearer ' + tokenOf(h, 'cursor')))
 })
@@ -118,7 +118,7 @@ test('核对码不一致：撤回、删本地令牌和状态、不写配置', as
   const r = await runCli(h, ['install', '--url', a.url, '--only', 'codex,cursor'])
   assert.equal(r.code, 1); assert.match(r.out, /核对码不一致/)
   assert.equal(a.withdraws.length, 1)
-  assert.equal(exists(path.join(h.home, '.litcell')), false)
+  assert.equal(exists(path.join(h.home, '.haki')), false)
   assert.equal(exists(h.codexCfg) || exists(h.cursorCfg), false)
 })
 
@@ -146,7 +146,7 @@ test('等批超时：退出码 0，再跑同一条命令接着做完，只发一
   r = await runCli(h, ['install', '--url', a.url, '--only', 'codex,cursor'])
   assert.equal(r.code, 0, r.out)
   assert.equal(a.connectPosts().length, 1)
-  assert.match(rd(h.codexCfg), /litcell-cli begin/); assert.ok(JSON.parse(rd(h.cursorCfg)).mcpServers.litcell)
+  assert.match(rd(h.codexCfg), /haki-cli begin/); assert.ok(JSON.parse(rd(h.cursorCfg)).mcpServers.haki)
   assert.equal(JSON.parse(rd(h.state)).status, 'done')
   assert.equal(JSON.parse(rd(h.state)).nonce, undefined)
   // 续接时不带 --url 也行（用状态里的地址）
@@ -158,7 +158,7 @@ test('续接在查状态时批准（事件触发）', async (t) => {
   const { h, a } = await env(t, {}, { approveOnStatusN: 3 })
   const r = await runCli(h, ['install', '--url', a.url, '--only', 'codex', '--wait', '5'])
   assert.equal(r.code, 0, r.out)
-  assert.match(rd(h.codexCfg), /litcell/)
+  assert.match(rd(h.codexCfg), /haki/)
 })
 
 test('被拒、过期：删本地令牌和状态', async (t) => {
@@ -166,7 +166,7 @@ test('被拒、过期：删本地令牌和状态', async (t) => {
     const { h, a } = await env(t, {}, { decideOnCreate: s })
     const r = await runCli(h, ['install', '--url', a.url, '--only', 'codex'])
     assert.equal(r.code, 1, r.out)
-    assert.equal(exists(path.join(h.home, '.litcell')), false)
+    assert.equal(exists(path.join(h.home, '.haki')), false)
     assert.equal(exists(h.codexCfg), false)
   }
 })
@@ -178,7 +178,7 @@ test('Ctrl-C：先凭 nonce 撤回再删本地', async (t) => {
   p.child.kill('SIGINT')
   const r = await p
   assert.equal(a.withdraws.length, 1)
-  assert.equal(exists(path.join(h.home, '.litcell')), false, r.out)
+  assert.equal(exists(path.join(h.home, '.haki')), false, r.out)
   assert.notEqual(r.code, 0)
 })
 
@@ -211,12 +211,12 @@ test('连不上智能体：说明原因、退出码 1、不留令牌', async (t)
   const { h } = await env(t)
   const r = await runCli(h, ['install', '--url', 'http://127.0.0.1:65530', '--only', 'codex'])
   assert.equal(r.code, 1); assert.match(r.out, /连不上智能体/)
-  assert.equal(exists(path.join(h.home, '.litcell')), false)
+  assert.equal(exists(path.join(h.home, '.haki')), false)
 })
 
 test('锁：另一个进程在跑就拒绝，死进程留下的锁会被接管', async (t) => {
   const { h, a } = await env(t, {}, { approveOnCreate: true })
-  const lock = path.join(h.home, '.litcell', 'lock')
+  const lock = path.join(h.home, '.haki', 'lock')
   fs.mkdirSync(lock, { recursive: true }); fs.writeFileSync(path.join(lock, 'pid'), String(process.pid))
   let r = await runCli(h, ['install', '--url', a.url, '--only', 'codex'])
   assert.equal(r.code, 1); assert.match(r.out, /正在运行/); assert.equal(a.requests.length, 0)
@@ -242,11 +242,11 @@ test('Claude Code：add 失败如实说明且不带令牌，令牌被吊销', as
 
 test('Claude Code：已有别人的同名配置不动，是自己的才 remove 再 add', async (t) => {
   const { h, a } = await env(t, {}, { approveOnCreate: true })
-  fs.writeFileSync(h.store, JSON.stringify({ litcell: { url: 'https://other.example/mcp' } }))
+  fs.writeFileSync(h.store, JSON.stringify({ haki: { url: 'https://other.example/mcp' } }))
   let r = await runCli(h, ['install', '--url', a.url, '--only', 'claude-code'])
   assert.equal(r.code, 1); assert.match(r.out, /不是本智能体的/)
   assert.equal(h.claudeCalls().some((c) => c[1] === 'add' || c[1] === 'remove'), false)
-  fs.writeFileSync(h.store, JSON.stringify({ litcell: { url: a.url + '/mcp' } }))
+  fs.writeFileSync(h.store, JSON.stringify({ haki: { url: a.url + '/mcp' } }))
   r = await runCli(h, ['install', '--url', a.url, '--only', 'claude-code'])
   assert.equal(r.code, 0, r.out)
   const subs = h.claudeCalls().map((c) => c[1])
@@ -255,7 +255,7 @@ test('Claude Code：已有别人的同名配置不动，是自己的才 remove �
 
 test('Cursor：同名但别人的不覆盖，不合法 JSON 不改', async (t) => {
   const { h, a } = await env(t, {}, { approveOnCreate: true })
-  const foreign = JSON.stringify({ mcpServers: { litcell: { url: 'https://other.example/mcp' } } })
+  const foreign = JSON.stringify({ mcpServers: { haki: { url: 'https://other.example/mcp' } } })
   fs.writeFileSync(h.cursorCfg, foreign)
   let r = await runCli(h, ['install', '--url', a.url, '--only', 'cursor'])
   assert.equal(r.code, 1); assert.equal(rd(h.cursorCfg), foreign); assert.equal(a.requests.length, 0)
@@ -277,8 +277,8 @@ test('配置文件：备份只留 3 份、权限和软链不变、保留别的�
   assert.ok(fs.lstatSync(h.cursorCfg).isSymbolicLink())
   assert.equal(mode(real), 0o600) // 里面有令牌，写入前收紧，卸载时改回
   const j = JSON.parse(rd(real))
-  assert.ok(j.mcpServers.other && j.mcpServers.litcell)
-  const baks = fs.readdirSync(path.dirname(h.cursorCfg)).filter((n) => n.startsWith('mcp.json.bak-litcell-'))
+  assert.ok(j.mcpServers.other && j.mcpServers.haki)
+  const baks = fs.readdirSync(path.dirname(h.cursorCfg)).filter((n) => n.startsWith('mcp.json.bak-haki-'))
   assert.equal(baks.length, 3)
   const r = await runCli(h, ['status'])
   assert.equal(r.code, 0, r.out)
@@ -295,7 +295,7 @@ test('Codex：写带标记的一段，卸载后一字不差还原；预检别的
     const r = await runCli(h, ['install', '--url', a.url, '--only', 'codex'])
     assert.equal(r.code, 0, r.out)
     const txt = rd(h.codexCfg)
-    assert.match(txt, /# >>> litcell-cli begin/)
+    assert.match(txt, /# >>> haki-cli begin/)
     assert.match(txt, new RegExp(`url = "${a.url}/mcp"`))
     assert.match(txt, /http_headers = \{ Authorization = "Bearer mat_/)
     assert.equal(mode(h.codexCfg), 0o600)
@@ -305,9 +305,9 @@ test('Codex：写带标记的一段，卸载后一字不差还原；预检别的
     if (orig) { assert.equal(rd(h.codexCfg), orig); assert.equal(mode(h.codexCfg), 0o644) } else assert.equal(exists(h.codexCfg), false)
   }
   const bad = {
-    table: '[mcp_servers.litcell]\nurl = "x"\n',
-    sub: '[mcp_servers]\nlitcell = { url = "x" }\n',
-    dotted: 'mcp_servers.litcell.url = "x"\n',
+    table: '[mcp_servers.haki]\nurl = "x"\n',
+    sub: '[mcp_servers]\nhaki = { url = "x" }\n',
+    dotted: 'mcp_servers.haki.url = "x"\n',
     unclosed: 'a = """\nabc\n',
     inline: 'mcp_servers = { a = { url = "x" } }\n',
   }
@@ -323,13 +323,13 @@ test('Claude 桌面版：command/args/env 写法，令牌不在配置里', { ski
   const { h, a } = await env(t, {}, { approveOnCreate: true })
   const r = await runCli(h, ['install', '--url', a.url, '--only', 'claude-desktop'])
   assert.equal(r.code, 0, r.out)
-  const e = JSON.parse(rd(h.desktopCfg)).mcpServers.litcell
+  const e = JSON.parse(rd(h.desktopCfg)).mcpServers.haki
   assert.equal(e.command, process.execPath)
-  assert.deepEqual(e.args, [path.join(h.home, '.litcell', 'connect.mjs')])
-  assert.equal(e.env.LITCELL_URL, a.url + '/mcp')
-  assert.equal(e.env.LITCELL_TOKEN_FILE, path.join(h.home, '.litcell', 'tokens', 'claude-desktop.token'))
+  assert.deepEqual(e.args, [path.join(h.home, '.haki', 'connect.mjs')])
+  assert.equal(e.env.HAKI_URL, a.url + '/mcp')
+  assert.equal(e.env.HAKI_TOKEN_FILE, path.join(h.home, '.haki', 'tokens', 'claude-desktop.token'))
   assert.equal(rd(h.desktopCfg).includes(tokenOf(h, 'claude-desktop')), false)
-  assert.ok(exists(path.join(h.home, '.litcell', 'connect.mjs')))
+  assert.ok(exists(path.join(h.home, '.haki', 'connect.mjs')))
   // 原来没有的文件，卸载后不留
   const u = await runCli(h, ['uninstall'])
   assert.equal(u.code, 0, u.out); assert.equal(exists(h.desktopCfg), false)
@@ -337,12 +337,12 @@ test('Claude 桌面版：command/args/env 写法，令牌不在配置里', { ski
 
 test('Skill：装到对的目录，别人的同名目录不覆盖，卸载只删自己的', async (t) => {
   const { h, a } = await env(t, {}, { approveOnCreate: true })
-  const claudeSk = path.join(h.home, '.claude', 'skills', 'litcell'), codexSk = path.join(h.home, '.codex', 'skills', 'litcell')
+  const claudeSk = path.join(h.home, '.claude', 'skills', 'haki'), codexSk = path.join(h.home, '.codex', 'skills', 'haki')
   fs.mkdirSync(codexSk, { recursive: true }); fs.writeFileSync(path.join(codexSk, 'SKILL.md'), 'mine')
   const r = await runCli(h, ['install', '--url', a.url, '--only', 'claude-code,codex'])
   assert.equal(r.code, 0, r.out)
-  assert.match(rd(path.join(claudeSk, 'SKILL.md')), /^---\nname: litcell/)
-  assert.ok(exists(path.join(claudeSk, '.installed-by-litcell-cli')))
+  assert.match(rd(path.join(claudeSk, 'SKILL.md')), /^---\nname: haki/)
+  assert.ok(exists(path.join(claudeSk, '.installed-by-haki-cli')))
   assert.equal(rd(path.join(codexSk, 'SKILL.md')), 'mine'); assert.match(r.out, /不是本工具装的/)
   const u = await runCli(h, ['uninstall'])
   assert.equal(u.code, 0, u.out)
@@ -352,7 +352,7 @@ test('Skill：装到对的目录，别人的同名目录不覆盖，卸载只删
 test('只接 Cursor 时 Skill 装到 ~/.claude/skills，不写 ~/.cursor/skills', async (t) => {
   const { h, a } = await env(t, {}, { approveOnCreate: true })
   await runCli(h, ['install', '--url', a.url, '--only', 'cursor'])
-  assert.ok(exists(path.join(h.home, '.claude', 'skills', 'litcell', 'SKILL.md')))
+  assert.ok(exists(path.join(h.home, '.claude', 'skills', 'haki', 'SKILL.md')))
   assert.equal(exists(path.join(h.home, '.cursor', 'skills')), false)
   assert.equal(exists(path.join(h.home, '.codex', 'skills')), false)
 })
@@ -381,7 +381,7 @@ test('请求超时（不确定有没有送到）：退出码 1', async (t) => {
   await new Promise((r) => srv.listen(0, '127.0.0.1', r))
   t.after(() => { srv.closeAllConnections?.(); srv.close() })
   const { h } = await env(t)
-  const r = await runCli(h, ['install', '--url', `http://127.0.0.1:${srv.address().port}`, '--only', 'codex'], { env: { LITCELL_HTTP_TIMEOUT_MS: '300' } })
+  const r = await runCli(h, ['install', '--url', `http://127.0.0.1:${srv.address().port}`, '--only', 'codex'], { env: { HAKI_HTTP_TIMEOUT_MS: '300' } })
   assert.equal(r.code, 1, r.out); assert.match(r.out, /不确定申请有没有送到/)
 })
 

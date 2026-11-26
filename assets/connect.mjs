@@ -1,13 +1,13 @@
 #!/usr/bin/env node
-// 亮格接入：Claude 桌面版用的转发脚本（单文件、零依赖、没有任何工具定义）。
+// HAKI. 接入：Claude 桌面版用的转发脚本（单文件、零依赖、没有任何工具定义）。
 // 桌面版只认本地命令（stdio），这里把标准输入里每行一条的 JSON-RPC 原样 POST 到智能体的 /mcp，回包写到标准输出。
-// 环境变量：LITCELL_URL（/mcp 的完整地址）、LITCELL_TOKEN_FILE（放令牌的文件，令牌不写在配置里）。
+// 环境变量：HAKI_URL（/mcp 的完整地址）、HAKI_TOKEN_FILE（放令牌的文件，令牌不写在配置里）。
 import { createInterface } from 'node:readline'
 import { readFileSync } from 'node:fs'
 
-const URL_ = process.env.LITCELL_URL || ''
-const TOKEN_FILE = process.env.LITCELL_TOKEN_FILE || ''
-const TIMEOUT_MS = Number(process.env.LITCELL_TIMEOUT_MS) > 0 ? Number(process.env.LITCELL_TIMEOUT_MS) : 60000
+const URL_ = process.env.HAKI_URL || ''
+const TOKEN_FILE = process.env.HAKI_TOKEN_FILE || ''
+const TIMEOUT_MS = Number(process.env.HAKI_TIMEOUT_MS) > 0 ? Number(process.env.HAKI_TIMEOUT_MS) : 60000
 const out = (o) => process.stdout.write(JSON.stringify(o) + '\n')
 const fail = (id, message) => { if (id !== undefined && id !== null) out({ jsonrpc: '2.0', id, error: { code: -32000, message } }) }
 let pending = 0, closed = false

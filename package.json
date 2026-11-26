@@ -1,12 +1,12 @@
 {
-  "name": "litcell-cli",
-  "version": "0.1.1",
-  "description": "亮格（Litcell）接入工具：把 Claude Code、Codex、Cursor、Claude 桌面版接到自媒体智能体，并安装亮格 Skill。",
+  "name": "haki-cli",
+  "version": "0.2.0",
+  "description": "HAKI. 接入工具：把 Claude Code、Codex、Cursor、Claude 桌面版接到 HAKI. 自媒体智能体，并安装 HAKI. Skill。",
   "type": "module",
   "license": "UNLICENSED",
-  "private": false,
+  "author": "MUSE",
   "bin": {
-    "litcell-cli": "bin/litcell-cli.mjs"
+    "haki-cli": "bin/haki-cli.mjs"
   },
   "files": [
     "bin",
@@ -23,6 +23,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/wangliang813565-ops/litcell-cli.git"
-  }
+    "url": "git+https://github.com/wangliang813565-ops/haki-cli.git"
+  },
+  "homepage": "https://github.com/wangliang813565-ops/haki-cli#readme"
 }

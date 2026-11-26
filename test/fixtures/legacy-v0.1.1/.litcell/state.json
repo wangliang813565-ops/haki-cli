@@ -1,0 +1,58 @@
+{
+  "v": 1,
+  "url": "@@URL@@",
+  "id": "C507bf36b4dc67405aed1ab4c309aa812",
+  "code": "973267",
+  "device": "fake-device",
+  "os": "macos",
+  "createdAt": "2026-11-26T05:46:20.308Z",
+  "expiresAt": "2026-11-27T05:46:20.304Z",
+  "status": "done",
+  "tools": [
+    {
+      "tool": "claude-code",
+      "name": "fake-device-claud",
+      "tokenFile": "@@HOME@@/.litcell/tokens/claude-code.token",
+      "pendingFile": "@@HOME@@/.litcell/tokens/claude-code.pending",
+      "oldFile": "@@HOME@@/.litcell/tokens/claude-code.old",
+      "result": {
+        "state": "connected"
+      }
+    },
+    {
+      "tool": "codex",
+      "name": "fake-device-codex",
+      "tokenFile": "@@HOME@@/.litcell/tokens/codex.token",
+      "pendingFile": "@@HOME@@/.litcell/tokens/codex.pending",
+      "oldFile": "@@HOME@@/.litcell/tokens/codex.old",
+      "result": {
+        "state": "connected"
+      }
+    },
+    {
+      "tool": "cursor",
+      "name": "fake-device-curso",
+      "tokenFile": "@@HOME@@/.litcell/tokens/cursor.token",
+      "pendingFile": "@@HOME@@/.litcell/tokens/cursor.pending",
+      "oldFile": "@@HOME@@/.litcell/tokens/cursor.old",
+      "result": {
+        "state": "connected"
+      }
+    },
+    {
+      "tool": "claude-desktop",
+      "name": "fake-device-claud",
+      "tokenFile": "@@HOME@@/.litcell/tokens/claude-desktop.token",
+      "pendingFile": "@@HOME@@/.litcell/tokens/claude-desktop.pending",
+      "oldFile": "@@HOME@@/.litcell/tokens/claude-desktop.old",
+      "result": {
+        "state": "connected"
+      }
+    }
+  ],
+  "skills": [
+    "@@HOME@@/.claude/skills/litcell",
+    "@@HOME@@/.codex/skills/litcell"
+  ],
+  "finishedAt": "2026-11-26T05:46:20.395Z"
+}

@@ -1,0 +1,17 @@
+{
+  "preferences": {
+    "theme": "dark"
+  },
+  "mcpServers": {
+    "litcell": {
+      "command": "@@NODE@@",
+      "args": [
+        "@@HOME@@/.litcell/connect.mjs"
+      ],
+      "env": {
+        "LITCELL_URL": "@@URL@@/mcp",
+        "LITCELL_TOKEN_FILE": "@@HOME@@/.litcell/tokens/claude-desktop.token"
+      }
+    }
+  }
+}
